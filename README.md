@@ -263,7 +263,9 @@ func lexText(ctx context.Context, cur *lexparse.LexCursor) (lexparse.LexState, e
 
 Each state can be implemented this way to complete the `CustomLexer` logic. You
 can find a full working example in
-[`template_example_test.go`](./template_example_test.go).
+[`template_example_test.go`](./template_example_test.go). For a line-oriented
+lexer that preserves glob escapes, see the
+[`.gitignore` example](./gitignore_example_test.go).
 
 ## Parsing API
 
