@@ -42,11 +42,15 @@ func lexGitignore(_ context.Context, cur *lexparse.LexCursor) (lexparse.LexState
 			cur.DiscardTo([]string{"\n"})
 		default:
 			kind := ignorePath
+
 			if cur.Peek() == '!' {
 				cur.Discard()
+
 				kind = allowPath
 			}
+
 			cur.Find([]string{"\r", "\n"})
+
 			if cur.Width() > 0 {
 				cur.Emit(kind)
 				return lexparse.LexStateFn(lexGitignore), nil
@@ -59,12 +63,15 @@ func lexGitignore(_ context.Context, cur *lexparse.LexCursor) (lexparse.LexState
 func trimGitignorePattern(pattern string) string {
 	end := 0
 	escaped := false
-	for i := 0; i < len(pattern); i++ {
+
+	for i := range len(pattern) {
 		if escaped || pattern[i] != ' ' {
 			end = i + 1
 		}
+
 		escaped = !escaped && pattern[i] == '\\'
 	}
+
 	return pattern[:end]
 }
 
@@ -74,11 +81,13 @@ func Example_gitignore() {
 	input := "# build output\r\n\n*.log  \n!keep.log\ncache/\n\\#literal\n\\!important\nspace\\  \n**/temp"
 	lexer := lexparse.NewCustomLexer(strings.NewReader(input), lexparse.LexStateFn(lexGitignore))
 	ctx := context.Background()
+
 	for tok := lexer.NextToken(ctx); tok.Type != lexparse.TokenTypeEOF; tok = lexer.NextToken(ctx) {
 		if pattern := trimGitignorePattern(tok.Value); pattern != "" {
 			fmt.Printf("line %d: negated=%t pattern=%q\n", tok.Start.Line, tok.Type == allowPath, pattern)
 		}
 	}
+
 	if err := lexer.Err(); err != nil {
 		panic(err)
 	}
